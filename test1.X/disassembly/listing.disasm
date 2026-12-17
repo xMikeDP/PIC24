@@ -1,0 +1,46 @@
+Disassembly Listing for test1
+Generated From:
+C:/Users/Virtual/Desktop/ProiectAsamblare/test1.X/dist/default/debug/test1.X.debug.elf
+Jan 7, 2026 6:36:02 PM
+
+---  C:/Users/Virtual/Desktop/ProiectAsamblare/test1.X/Branches.s  --------------------------------------
+                                                  1:     ; The following code will be placed in the executable
+                                                  2:     ; code section.
+                                                  3:     .text
+                                                  4:     .global __reset
+                                                  5:     __reset:
+                                                  6:     LOOP:
+0002B8  808100     MOV 0x1020, W0                 7:     mov 0x1020, w0 ;INW0=0001
+0002BA  680572     XOR W0, #0x12, W10             8:     xor w0, #0x12, w10 ;random xor for post route
+0002BC  400000     ADD W0, W0, W0                 9:     add w0, w0, w0 ;w0=2 => Z = 0
+0002BE  320018     BRA Z, 0x2F0                   10:    bra z, ERROR ;should not jump to ERROR
+0002C0  500000     SUB W0, W0, W0                 11:    sub w0, w0, w0 ;w0=0 => Z = 1
+0002C2  320001     BRA Z, 0x2C6                   12:    bra z, TEST_CARRY ;should jump to TEST_CARRY
+0002C4  370015     BRA 0x2F0                      13:    bra ERROR ;fails to jump to TEST_CARRY
+                                                  14:    TEST_CARRY:
+0002C6  808100     MOV 0x1020, W0                 15:    mov 0x1020, w0 ;INW0=0001
+0002C8  400000     ADD W0, W0, W0                 16:    add w0, w0, w0 ;w0=2 => C = 0
+0002CA  310012     BRA C, 0x2F0                   17:    bra c, ERROR ;should not jump to ERROR
+0002CC  808100     MOV 0x1020, W0                 18:    mov 0x1020, w0 ;INW0=0001
+0002CE  808111     MOV 0x1022, W1                 19:    mov 0x1022, w1 ;INW1=FFFF
+0002D0  400001     ADD W0, W1, W0                 20:    add w0, w1, w0 ;carry => C = 1
+0002D2  310001     BRA C, 0x2D6                   21:    bra c, TEST_OVERFLOW ;should jump to TEST_OVERFLOW
+0002D4  37000D     BRA 0x2F0                      22:    bra ERROR ;fails to jump to TEST_OVERFLOW
+                                                  23:    TEST_OVERFLOW:
+0002D6  808100     MOV 0x1020, W0                 24:    mov 0x1020, w0 ;INW0=0001
+0002D8  400000     ADD W0, W0, W0                 25:    add w0, w0, w0 ;w0=2 => OV = 0
+0002DA  30000A     BRA OV, 0x2F0                  26:    bra ov, ERROR ;should not jump to ERROR
+0002DC  808111     MOV 0x1022, W1                 27:    mov 0x1022, w1 ;INW1=7FFF
+0002DE  400001     ADD W0, W1, W0                 28:    add w0, w1, w0 ;w0=1 and OV => OV = 1
+0002E0  300001     BRA OV, 0x2E4                  29:    bra ov, TEST_NEGATIVE ;should jump to TEST_NEGATIVE
+0002E2  370006     BRA 0x2F0                      30:    bra ERROR ;fails to jump to TEST_OVERFLOW
+                                                  31:    TEST_NEGATIVE:
+0002E4  400000     ADD W0, W0, W0                 32:    add w0, w0, w0 ;w0=2 => N = 0
+0002E6  330004     BRA N, 0x2F0                   33:    bra n, ERROR ;should not jump to ERROR
+0002E8  808101     MOV 0x1020, W1                 34:    mov 0x1020, w1 ;INW0=0001
+0002EA  508000     SUB W1, W0, W0                 35:    sub w1, w0, w0 ;1-2 = -1 => N = 1
+0002EC  33FFE5     BRA N, 0x2B8                   36:    bra n, LOOP ;should jump to LOOP
+0002EE  370000     BRA 0x2F0                      37:    bra ERROR ;fails to jump to LOOP
+                                                  38:    ERROR:
+0002F0  808120     MOV 0x1024, W0                 39:    mov 0x1024, w0 ;send anything to OUTW0
+                                                  40:    .end
